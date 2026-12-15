@@ -176,8 +176,14 @@ class SexChromosomeTests(unittest.TestCase):
                                 (text.get_text(), text.get_position())
                                 for text in axis.texts
                             ],
-                            [("X", (1_010_000 * 1.02, 1)), ("Y", (500_000 * 1.02, 0))],
+                            [("X", (1_010_000, 1)), ("Y", (500_000, 0))],
                         )
+                        figure = plt.gcf()
+                        figure.canvas.draw()
+                        for text in axis.texts:
+                            bar_end_x = axis.transData.transform(text.get_position())[0]
+                            gap_px = text.get_window_extent().x0 - bar_end_x
+                            self.assertAlmostEqual(gap_px * 72 / figure.dpi, 4)
                     finally:
                         plt.close()
                     self.assertTrue(prefix.with_suffix(".png").is_file())

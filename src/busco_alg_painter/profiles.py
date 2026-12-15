@@ -31,6 +31,8 @@ class Profile:
     title: str
     description: str
     paper_doi: str
+    citation_key: str
+    reference_author: str
     busco_dataset: str
     taxid: int
     taxonomy_names: tuple[str, ...]
@@ -42,6 +44,7 @@ class Profile:
     busco_column: int
     alg_column: int
     alg_order: tuple[str, ...]
+    labels_text: str
     legend_title: str
     legend_columns: int
     default_palette: str
@@ -86,9 +89,12 @@ def bundled_profile_path(name: str) -> Path:
 
 
 def load_profile(
-    name: str | None = None, *, config_path: str | Path | None = None
+    name: str | None = None,
+    *,
+    config_path: str | Path | None = None,
+    busco_dataset: str | None = None,
 ) -> Profile:
-    """Load one bundled profile or a custom TOML profile."""
+    """Load a profile, using its dataset-specific reference when configured."""
     if config_path is not None:
         path = Path(config_path).expanduser().resolve()
     else:
@@ -97,7 +103,15 @@ def load_profile(
         path = bundled_profile_path(name)
 
     data = _read_toml(path)
-    reference = Path(data["reference"]["table"])
+    reference_data = data["reference"]
+    selected_dataset = str(data["profile"]["busco_dataset"])
+    reference = Path(reference_data["table"])
+    variants = reference_data.get("variants", {})
+    if busco_dataset is not None and busco_dataset in variants:
+        variant = variants[busco_dataset]
+        reference = Path(variant["table"])
+        reference_data = {**reference_data, "source": "", **variant}
+        selected_dataset = busco_dataset
     if not reference.is_absolute():
         reference = (path.parent / reference).resolve()
 
@@ -126,7 +140,9 @@ def load_profile(
         title=str(data["profile"]["title"]),
         description=str(data["profile"].get("description", "")),
         paper_doi=str(data["profile"].get("paper_doi", "")),
-        busco_dataset=str(data["profile"]["busco_dataset"]),
+        citation_key=str(data["profile"].get("citation_key", "")),
+        reference_author=str(data["profile"].get("reference_author", "")),
+        busco_dataset=selected_dataset,
         taxid=int(data["profile"]["taxid"]),
         taxonomy_names=tuple(
             str(value).casefold() for value in data["profile"].get("taxonomy_names", [])
@@ -134,11 +150,12 @@ def load_profile(
         auto_priority=int(data["profile"].get("auto_priority", 0)),
         auto_default=bool(data["profile"].get("auto_default", False)),
         reference_table=reference,
-        reference_source=str(data["reference"].get("source", "")),
-        delimiter=str(data["reference"]["delimiter"]),
-        busco_column=int(data["reference"]["busco_column"]),
-        alg_column=int(data["reference"]["alg_column"]),
+        reference_source=str(reference_data.get("source", "")),
+        delimiter=str(reference_data["delimiter"]),
+        busco_column=int(reference_data["busco_column"]),
+        alg_column=int(reference_data["alg_column"]),
         alg_order=alg_order,
+        labels_text=str(data["labels"].get("text", ", ".join(alg_order))),
         legend_title=str(data["labels"]["legend_title"]),
         legend_columns=int(data["labels"].get("legend_columns", 1)),
         default_palette=default_palette,
@@ -161,8 +178,10 @@ def load_profile(
     return profile
 
 
-def load_bundled_profiles() -> tuple[Profile, ...]:
-    return tuple(load_profile(name) for name in BUNDLED_PROFILE_NAMES)
+def load_bundled_profiles(*, busco_dataset: str | None = None) -> tuple[Profile, ...]:
+    return tuple(
+        load_profile(name, busco_dataset=busco_dataset) for name in BUNDLED_PROFILE_NAMES
+    )
 
 
 def profile_for_dataset(
@@ -170,7 +189,7 @@ def profile_for_dataset(
 ) -> Profile | None:
     candidates = [
         profile
-        for profile in (profiles or load_bundled_profiles())
+        for profile in (profiles or load_bundled_profiles(busco_dataset=dataset))
         if profile.busco_dataset == dataset and profile.auto_default
     ]
     if not candidates:
@@ -185,7 +204,7 @@ def profile_from_taxonomy_ids(
 ) -> Profile | None:
     candidates = [
         profile
-        for profile in (profiles or load_bundled_profiles())
+        for profile in (profiles or load_bundled_profiles(busco_dataset=dataset))
         if profile.busco_dataset == dataset
         and profile.taxid in lineage_ids
     ]
@@ -202,7 +221,7 @@ def profile_from_taxonomy_text(
     text = taxonomy_text.casefold()
     candidates = [
         profile
-        for profile in (profiles or load_bundled_profiles())
+        for profile in (profiles or load_bundled_profiles(busco_dataset=dataset))
         if profile.busco_dataset == dataset
         and any(name in text for name in profile.taxonomy_names)
     ]

@@ -3,6 +3,8 @@ id = "coleoptera"
 title = "Coleoptera ancestral linkage groups"
 description = "Eight ancestral linkage groups reconstructed for beetles."
 paper_doi = "10.64898/2026.07.17.739156"
+citation_key = "maulana338Coleopteran2026"
+reference_author = "Maulana *et al.*"
 busco_dataset = "coleoptera_odb12"
 taxid = 7041
 taxonomy_names = ["Coleoptera"]
@@ -20,6 +22,7 @@ alg_column = 1
 [labels]
 order = ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "CX"]
 legend_title = "Coleoptera ALGs"
+text = "C1–C7 and CX"
 legend_columns = 1
 
 [plot]

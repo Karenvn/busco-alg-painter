@@ -1,17 +1,16 @@
 # busco-alg-painter
 
 `busco-alg-painter` maps BUSCO genes to taxon-specific ancestral linkage
-groups (ALGs) and plots those assignments along chromosomes or scaffolds. These plots
-are for use in genome note workflows and also for viewing draft assemblies. One
+groups (ALGs) and plots the assignments along chromosomes or scaffolds. These plots
+are for use in genome notes and also for viewing draft assemblies. One
 shared mapper and plotter supports Lepidoptera, Diptera and Coleoptera by using
 versioned profile files.
 
 ## Batch mode: the primary workflow
 
-A batch script is included to produce plots for genome notes. `busco_to_algs.sh` reads a
-ToLID/accession table, finds each assembly's BUSCO results, selects the
-appropriate ALG profile and produces the mapping tables and plots for every
-assembly.
+The shell script `busco_to_algs.sh` is useful for producing a batch of plots with one command.
+It reads a ToLID/accession table, finds each assembly's BUSCO results, selects the
+appropriate ALG profile and produces the mapping tables and plots for each assembly.
 
 It expects BUSCO results at
 `${BUSCO_DIR}/${ToLID}/full_table.tsv` and a tab-separated accession table whose
@@ -50,8 +49,9 @@ releases, not versions of the BUSCO software itself. No particular BUSCO
 software release is pinned; compatibility is determined from the lineage
 dataset recorded in `full_table.tsv`.
 
-| Profile | Groups | Required BUSCO lineage dataset | Reference assignments |
+| Profile | Groups | BUSCO lineage dataset | Reference assignments |
 | --- | ---: | --- | ---: |
+| `merian` | MZ, M1–M31 | `lepidoptera_odb12` (default) | 4,336 |
 | `merian` | MZ, M1–M31 | `lepidoptera_odb10` | 4,112 |
 | `diptera` | d1–d6 | `diptera_odb12` | 3,804 |
 | `brachycera` | db1a–db6 | `diptera_odb12` | 4,785 |
@@ -86,7 +86,13 @@ Fixed copies of the reference tables are included, so that a run remains reprodu
 depend on a live download:
 
 - Merian elements:
-  [`charlottewright/lep_busco_painter`](https://github.com/charlottewright/lep_busco_painter)
+  [Charlotte Wright’s ODB10 reference](https://github.com/charlottewright/lep_busco_painter/blob/cf2081c28f39111599d709883c279375dfd84697/reference_data/Merian_elements_full_table.odb10.tsv)
+  and [ODB12 reference](https://github.com/charlottewright/lep_busco_painter/blob/cf2081c28f39111599d709883c279375dfd84697/reference_data/Merian_elements_full_table.odb12.tsv).
+  Both tables use the same 32 Merian element names (MZ and M1–M31).
+  ODB12 assigns 4,336 BUSCO markers to these elements, compared with 4,112
+  for ODB10. Wright’s commit describes the correspondence between the names
+  and leaves the method for assigning the ODB12 markers undocumented.
+  [ODB12 commit](https://github.com/charlottewright/lep_busco_painter/commit/cf2081c28f39111599d709883c279375dfd84697)
 - Diptera:
   [`ALGs_syngraph_diptera.tsv`](https://raw.githubusercontent.com/Obscuromics/diptera-ALGs/refs/heads/main/tables/ALGs_syngraph_diptera.tsv)
 - Brachycera:
@@ -139,7 +145,10 @@ The command works with all four profiles: `merian`, `diptera`,
 
 `--profile auto` reads the BUSCO dataset header:
 
-- `lepidoptera_odb10` selects `merian`
+- `lepidoptera_odb10` and `lepidoptera_odb12` select `merian` with the
+  matching reference table. Explicit `--profile merian` also uses the
+  dataset recorded in the header and defaults to `lepidoptera_odb12` when
+  the lineage header is missing.
 - `coleoptera_odb12` selects `coleoptera`
 - `diptera_odb12` selects `diptera`, or `brachycera` when an accession, taxid
   or taxonomy string establishes Brachycera membership
@@ -196,7 +205,7 @@ so a profile/input mismatch is an error rather than a warning:
 
 ```text
 BUSCO table reports coleoptera_odb12, but profile 'merian'
-expects lepidoptera_odb10
+expects lepidoptera_odb12
 ```
 
 `--allow-lineage-mismatch` is available for a reference table known to be
@@ -211,6 +220,14 @@ compatible with a differently named BUSCO dataset.
 - `sequence_layout.tsv` when `--accession` is used
 - `summary.tsv` when `--write-summary` is used
 - PNG and SVG plots
+- `metadata.json`, describing the completed plot's assembly, profile, BUSCO
+  dataset, reference, painter version and image/assignment filenames
+
+For genome notes, run the painter with
+`--prefix /path/to/gn_assets/algs/<ToLID>/ --accession <GCA_accession>`.
+GNB reads the prepared PNG, `all_location.tsv` and `metadata.json` from this
+directory; it does not select references or rerun the analysis. Use a separate
+output directory for each assembly result.
 
 The standardized location columns are:
 

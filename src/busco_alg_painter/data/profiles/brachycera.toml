@@ -3,6 +3,8 @@ id = "brachycera"
 title = "Brachycera ancestral linkage groups"
 description = "Ten Brachycera linkage groups resulting from four ancestral fissions."
 paper_doi = "10.64898/2026.06.01.729285"
+citation_key = "Gries2026DipteranGenomes"
+reference_author = "Gries *et al.*"
 busco_dataset = "diptera_odb12"
 taxid = 7203
 taxonomy_names = ["Brachycera"]
@@ -20,6 +22,7 @@ alg_column = 1
 [labels]
 order = ["db1a", "db1b", "db2a", "db2b", "db3a", "db3b", "db4a", "db4b", "db5", "db6"]
 legend_title = "Brachycera ALGs"
+text = "db1a–db4b, db5 and db6"
 legend_columns = 1
 
 [plot]

@@ -10,6 +10,7 @@ import matplotlib.patches as patches
 import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib import font_manager
+from matplotlib.transforms import offset_copy
 
 from busco_alg_painter.profiles import (
     Profile,
@@ -28,6 +29,7 @@ DEFAULT_LABEL_WRAP = 4
 DEFAULT_LABEL_WINDOW_MIN_FRACTION = 0.5
 SEX_CHROMOSOME_PROFILES = {"diptera", "brachycera", "coleoptera"}
 SEX_CHROMOSOME_NAME_RE = re.compile(r"[XY](?:[1-9][0-9]*)?")
+SEX_CHROMOSOME_LABEL_OFFSET_PT = 4
 
 
 def resolve_open_sans_font(env_var: str = "GENOMENOTES_FONT") -> str | None:
@@ -513,9 +515,8 @@ def plot_alg_chromosomes(
                 wrap=label_wrap,
             )
     bar_labels = alg_labels.copy()
-    for chrom, sex_label in assigned_sex_chromosome_labels(
-        chrom_lengths, profile
-    ).items():
+    sex_labels = assigned_sex_chromosome_labels(chrom_lengths, profile)
+    for chrom, sex_label in sex_labels.items():
         alg_label = alg_labels.get(chrom)
         bar_labels[chrom] = f"{sex_label} ({alg_label})" if alg_label else sex_label
     chrom_order = chrom_lengths.sort_values("length", ascending=False)[
@@ -649,10 +650,19 @@ def plot_alg_chromosomes(
                         )
 
             if chrom in bar_labels:
+                label_x = length * (1 + LABEL_OFFSET_FACTOR)
+                label_transform = ax.transData
+                if chrom in sex_labels:
+                    label_x = length
+                    label_transform = offset_copy(
+                        ax.transData, fig=fig, x=SEX_CHROMOSOME_LABEL_OFFSET_PT,
+                        units="points",
+                    )
                 ax.text(
-                    length * (1 + LABEL_OFFSET_FACTOR),
+                    label_x,
                     y,
                     bar_labels[chrom],
+                    transform=label_transform,
                     va="center",
                     ha="left",
                     fontsize=label_fontsize,

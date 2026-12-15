@@ -101,6 +101,30 @@ class PainterTests(unittest.TestCase):
             self.assertIn("\tNA\tunassigned", text)
             self.assertTrue(outputs.summary.is_file())
 
+    def test_merian_paints_each_dataset_with_its_reference(self) -> None:
+        references = (
+            ("lepidoptera_odb10", "7494at7088", "M1"),
+            ("lepidoptera_odb12", "47451at7088", "M15"),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            query = root / "full_table.tsv"
+            for dataset, busco_id, label in references:
+                write_busco_table(query, dataset, [busco_id])
+                for profile_name in ("auto", "merian"):
+                    with self.subTest(dataset=dataset, profile=profile_name):
+                        outputs = paint_buscos(
+                            query_table=query,
+                            prefix=root / "output",
+                            profile_name=profile_name,
+                        )
+                        self.assertEqual(outputs.profile.id, "merian")
+                        self.assertEqual(outputs.profile.busco_dataset, dataset)
+                        self.assertEqual(outputs.mapped_buscos, 1)
+                        self.assertIn(
+                            f"\t{label}\tassigned", outputs.all_locations.read_text()
+                        )
+
     def test_brachycera_selected_from_taxonomy_text(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             query = Path(tmp) / "full_table.tsv"
@@ -123,7 +147,7 @@ class PainterTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             query = Path(tmp) / "full_table.tsv"
             write_busco_table(query, "coleoptera_odb12", ["100357at7041"])
-            with self.assertRaisesRegex(ValueError, "expects lepidoptera_odb10"):
+            with self.assertRaisesRegex(ValueError, "expects lepidoptera_odb12"):
                 choose_profile(query, profile_name="merian")
 
     def test_missing_header_requires_explicit_profile(self) -> None:
@@ -134,6 +158,10 @@ class PainterTests(unittest.TestCase):
                 choose_profile(query, profile_name="auto")
             selected, dataset = choose_profile(query, profile_name="coleoptera")
             self.assertEqual(selected.id, "coleoptera")
+            self.assertIsNone(dataset)
+
+            merian, dataset = choose_profile(query, profile_name="merian")
+            self.assertEqual(merian.busco_dataset, "lepidoptera_odb12")
             self.assertIsNone(dataset)
 
     def test_complete_and_every_duplicated_hit_are_retained(self) -> None:

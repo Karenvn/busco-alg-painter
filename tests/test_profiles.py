@@ -30,7 +30,7 @@ class ProfileTests(unittest.TestCase):
 
     def test_reference_assignment_counts(self) -> None:
         expected = {
-            "merian": 4112,
+            "merian": 4336,
             "diptera": 3804,
             "brachycera": 4785,
             "coleoptera": 3603,
@@ -39,6 +39,11 @@ class ProfileTests(unittest.TestCase):
             profile = load_profile(name)
             assignments = build_ref_map(profile.reference_table, profile)
             self.assertEqual(len(assignments), count)
+
+        merian_odb10 = load_profile("merian", busco_dataset="lepidoptera_odb10")
+        assignments = build_ref_map(merian_odb10.reference_table, merian_odb10)
+        self.assertEqual(len(assignments), 4112)
+        self.assertEqual(set(assignments.values()), merian_odb10.valid_labels)
 
     def test_reference_checksums(self) -> None:
         reference_dir = load_profile("coleoptera").reference_table.parent

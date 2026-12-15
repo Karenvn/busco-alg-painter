@@ -236,10 +236,10 @@ def choose_profile(
     busco_dataset = parse_busco_dataset(query_table)
 
     if config_path is not None:
-        selected = load_profile(config_path=config_path)
+        selected = load_profile(config_path=config_path, busco_dataset=busco_dataset)
         print(f"[INFO] Using custom profile: {selected.config_path}")
     elif profile_name != "auto":
-        selected = load_profile(profile_name)
+        selected = load_profile(profile_name, busco_dataset=busco_dataset)
         print(f"[INFO] Using requested profile: {selected.id}")
     else:
         if busco_dataset is None:
@@ -248,7 +248,7 @@ def choose_profile(
                 "is missing; pass --profile explicitly"
             )
 
-        profiles = load_bundled_profiles()
+        profiles = load_bundled_profiles(busco_dataset=busco_dataset)
         selected = None
         if taxon_lineage:
             selected = profile_from_taxonomy_text(

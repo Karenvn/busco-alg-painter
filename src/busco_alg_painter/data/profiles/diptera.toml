@@ -3,6 +3,8 @@ id = "diptera"
 title = "Diptera ancestral linkage groups"
 description = "Six ancestral linkage groups reconstructed for Diptera."
 paper_doi = "10.64898/2026.06.01.729285"
+citation_key = "Gries2026DipteranGenomes"
+reference_author = "Gries *et al.*"
 busco_dataset = "diptera_odb12"
 taxid = 7147
 taxonomy_names = ["Diptera"]
@@ -20,6 +22,7 @@ alg_column = 1
 [labels]
 order = ["d1", "d2", "d3", "d4", "d5", "d6"]
 legend_title = "Diptera ALGs"
+text = "d1–d6"
 legend_columns = 1
 
 [plot]

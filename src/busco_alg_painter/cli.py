@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 from busco_alg_painter import __version__
@@ -381,6 +382,24 @@ def run_all(args: argparse.Namespace) -> None:
     )
     print(f"[INFO] Profile: {outputs.profile.id}")
     print("[INFO] Run outputs written:")
+    metadata_path = Path(plot_prefix).parent / "metadata.json"
+    metadata_path.write_text(json.dumps({
+        "accession": args.accession,
+        "profile": outputs.profile.id,
+        "busco_dataset": outputs.busco_dataset,
+        "title": outputs.profile.title,
+        "group_count": len(outputs.profile.alg_order),
+        "labels": list(outputs.profile.alg_order),
+        "labels_text": outputs.profile.labels_text,
+        "legend_title": outputs.profile.legend_title,
+        "citation_key": outputs.profile.citation_key,
+        "reference_author": outputs.profile.reference_author,
+        "paper_doi": outputs.profile.paper_doi,
+        "painter_version": __version__,
+        "image": Path(f"{plot_prefix}.png").name,
+        "locations": outputs.all_locations.name,
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"[INFO]   {metadata_path}")
     print(f"[INFO]   {outputs.all_locations}")
     if outputs.wrote_lengths:
         print(f"[INFO]   {outputs.chrom_lengths}")
