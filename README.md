@@ -6,7 +6,9 @@ are for use in genome notes and also for viewing draft assemblies. One
 shared mapper and plotter supports Lepidoptera, Diptera and Coleoptera by using
 versioned profile files.
 
-## Batch mode: the primary workflow
+The chromosome plotting style is based on that of [Charlotte Wright's github repo](https://github.com/charlottewright/lep_busco_painter/).
+
+## Batch mode: the maing workflow
 
 The shell script `busco_to_algs.sh` is useful for producing a batch of plots with one command.
 It reads a ToLID/accession table, finds each assembly's BUSCO results, selects the
@@ -38,7 +40,7 @@ ALG text beside chromosome bars is shown by default only for Merian plots;
 chromosome names and the ALG legend remain on every profile. Override the
 profile-aware default with `BAR_ALG_LABELS=1` or `BAR_ALG_LABELS=0`.
 
-Single-assembly `run`, `paint` and `plot` commands remain available for
+Single-assembly `run`, `paint` and `plot` commands are also available for
 individual genome notes, draft assemblies and testing.
 
 ## Included profiles
@@ -90,10 +92,8 @@ depend on a live download:
   and [ODB12 reference](https://github.com/charlottewright/lep_busco_painter/blob/cf2081c28f39111599d709883c279375dfd84697/reference_data/Merian_elements_full_table.odb12.tsv).
   Both tables use the same 32 Merian element names (MZ and M1–M31).
   ODB12 assigns 4,336 BUSCO markers to these elements, compared with 4,112
-  for ODB10. Wright’s commit describes the correspondence between the names
-  and leaves the method for assigning the ODB12 markers undocumented.
-  [ODB12 commit](https://github.com/charlottewright/lep_busco_painter/commit/cf2081c28f39111599d709883c279375dfd84697)
-- Diptera:
+  for ODB10.
+- Diptera (for non-Brachycera dipteran species):
   [`ALGs_syngraph_diptera.tsv`](https://raw.githubusercontent.com/Obscuromics/diptera-ALGs/refs/heads/main/tables/ALGs_syngraph_diptera.tsv)
 - Brachycera:
   [`ALGs_syngraph_brachycera.tsv`](https://raw.githubusercontent.com/Obscuromics/diptera-ALGs/refs/heads/main/tables/ALGs_syngraph_brachycera.tsv)
@@ -324,8 +324,7 @@ labels, palette or table schema also differ.
 
 ## Code and reference table sources
 
-The implementations and reference data brought together here are derived
-from:
+The implementations and reference data are derived from these sources:
 
 - **Lepidoptera / Merian elements:**
   [`charlottewright/lep_busco_painter`](https://github.com/charlottewright/lep_busco_painter)
