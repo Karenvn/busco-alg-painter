@@ -30,6 +30,7 @@ DEFAULT_LABEL_WINDOW_MIN_FRACTION = 0.5
 SEX_CHROMOSOME_PROFILES = {"diptera", "brachycera", "coleoptera"}
 SEX_CHROMOSOME_NAME_RE = re.compile(r"[XY](?:[1-9][0-9]*)?")
 SEX_CHROMOSOME_LABEL_OFFSET_PT = 4
+SEX_CHROMOSOME_LABEL_FONT_SIZE_PT = 12
 
 
 def resolve_open_sans_font(env_var: str = "GENOMENOTES_FONT") -> str | None:
@@ -256,9 +257,8 @@ def assigned_sex_chromosome_labels(
 ) -> dict[str, str]:
     """Return X/Y names explicitly assigned by NCBI, independently of BUSCOs.
 
-    Only the assembled molecule's assigned name is evidence of a sex chromosome;
-    accessions, sequence names and ancestral linkage groups are not used.
-    Numbered sex chromosomes such as X1 and X2 retain their assigned number.
+    Only the assembled molecule's assigned name is used to label a sex chromosome.
+    Numbered sex chromosomes such as X1 and X2 include their assigned number.
     """
     if (
         profile.id not in SEX_CHROMOSOME_PROFILES
@@ -652,8 +652,10 @@ def plot_alg_chromosomes(
             if chrom in bar_labels:
                 label_x = length * (1 + LABEL_OFFSET_FACTOR)
                 label_transform = ax.transData
+                bar_label_fontsize = label_fontsize
                 if chrom in sex_labels:
                     label_x = length
+                    bar_label_fontsize = SEX_CHROMOSOME_LABEL_FONT_SIZE_PT
                     label_transform = offset_copy(
                         ax.transData, fig=fig, x=SEX_CHROMOSOME_LABEL_OFFSET_PT,
                         units="points",
@@ -665,7 +667,7 @@ def plot_alg_chromosomes(
                     transform=label_transform,
                     va="center",
                     ha="left",
-                    fontsize=label_fontsize,
+                    fontsize=bar_label_fontsize,
                     color="#333333",
                     linespacing=0.85,
                 )
